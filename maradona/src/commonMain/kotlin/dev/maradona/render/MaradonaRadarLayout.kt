@@ -107,6 +107,7 @@ fun MaradonaRadarLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredRadarResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -130,13 +131,13 @@ fun MaradonaRadarLayout(
         ) {
             cached
         } else {
-            computePremeasuredRadarLayout(
+            (preparedResult ?: computePremeasuredRadarLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.axisSizesByText = pre.axisSizesByText
@@ -359,7 +360,7 @@ fun MaradonaRadarLayout(
             )
         }
 
-        val layout = RadarLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else RadarLayout.layout(
             diagram = diagram,
             axisLabelSize = { s ->
                 axisSizesByText[s] ?: RadarLayout.defaultLabelSize(s, renderDensity)
@@ -459,7 +460,7 @@ fun MaradonaRadarLayout(
     }
 }
 
-private data class PremeasuredRadarResult(
+internal data class PremeasuredRadarResult(
     val layout: RadarDiagramLayout,
     val titleSize: DiagramSize?,
     val axisSizesByText: Map<String, DiagramSize>,
@@ -714,11 +715,19 @@ internal fun measureRadarLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): RadarDiagramLayout = computePremeasuredRadarLayout(
+): RadarDiagramLayout = premeasureRadarLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureRadarLayout(
+    diagram: RadarDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredRadarResult = computePremeasuredRadarLayout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

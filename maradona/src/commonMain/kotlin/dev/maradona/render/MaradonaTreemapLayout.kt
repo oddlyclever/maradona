@@ -83,6 +83,7 @@ fun MaradonaTreemapLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredTreemapResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -115,13 +116,13 @@ fun MaradonaTreemapLayout(
         ) {
             cached
         } else {
-            computePremeasuredTreemapLayout(
+            (preparedResult ?: computePremeasuredTreemapLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.lastDensity = renderDensity
@@ -328,7 +329,7 @@ fun MaradonaTreemapLayout(
             )
         }
 
-        val layout = TreemapLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else TreemapLayout.layout(
             diagram = diagram,
             titleSize = resolvedTitleSize,
             options = scaledOptions,
@@ -449,7 +450,7 @@ fun MaradonaTreemapLayout(
     }
 }
 
-private data class PremeasuredTreemapResult(
+internal data class PremeasuredTreemapResult(
     val layout: TreemapDiagramLayout,
     val titleSize: DiagramSize?,
 )
@@ -584,11 +585,19 @@ internal fun measureTreemapLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): TreemapDiagramLayout = computePremeasuredTreemapLayout(
+): TreemapDiagramLayout = premeasureTreemapLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureTreemapLayout(
+    diagram: TreemapDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredTreemapResult = computePremeasuredTreemapLayout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

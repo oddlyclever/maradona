@@ -151,6 +151,7 @@ fun MaradonaLayout(
     val connections = remember(chart) { connectionDescriptions(chart) }
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(chart, theme, densityObj) as PremeasuredFlowchartResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -198,14 +199,14 @@ fun MaradonaLayout(
         ) {
             cachedNatural
         } else {
-            computePremeasuredFlowchartLayout(
+            (preparedResult?.takeIf { resolvedImageUrls.isEmpty() } ?: computePremeasuredFlowchartLayout(
                 chart = chart,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
                 resolvedImageUrls = resolvedImageUrls,
-            ).also { pre ->
+            )).also { pre ->
                 holder.naturalLayout = pre.naturalLayout
                 holder.adaptedTbLayout = null
                 holder.nodeSizes = pre.nodeSizes
@@ -473,7 +474,7 @@ fun MaradonaLayout(
     }
 }
 
-private data class PremeasuredFlowchartResult(
+internal data class PremeasuredFlowchartResult(
     val naturalLayout: DiagramLayout,
     val nodeSizes: Map<String, DiagramSize>,
     val edgeLabelSizes: List<DiagramSize?>,
@@ -645,12 +646,21 @@ internal fun measureFlowchartLayoutForExport(
     densityObj: Density,
     textMeasurer: TextMeasurer,
     resolvedImageUrls: Set<String> = emptySet(),
-): DiagramLayout = computePremeasuredFlowchartLayout(
+): DiagramLayout = premeasureFlowchartLayout(chart, theme, layoutOptions, densityObj, textMeasurer, resolvedImageUrls).naturalLayout
+
+internal fun premeasureFlowchartLayout(
+    chart: Flowchart,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+    resolvedImageUrls: Set<String> = emptySet(),
+): PremeasuredFlowchartResult = computePremeasuredFlowchartLayout(
     chart = chart,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
     resolvedImageUrls = resolvedImageUrls,
-).naturalLayout
+)
 

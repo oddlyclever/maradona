@@ -108,6 +108,7 @@ fun MaradonaGitGraphLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredGitGraphResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -135,14 +136,14 @@ fun MaradonaGitGraphLayout(
         ) {
             cached
         } else {
-            computePremeasuredGitGraphLayout(
+            (preparedResult ?: computePremeasuredGitGraphLayout(
                 diagram = diagram,
                 allBranchNames = allBranchNames,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.branchSizes = pre.branchSizes
@@ -344,7 +345,7 @@ fun MaradonaGitGraphLayout(
             )
         }
 
-        val layout = GitGraphLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else GitGraphLayout.layout(
             diagram = diagram,
             branchLabelSize = { bName ->
                 resolvedBranchSizes[bName] ?: GitGraphLayout.defaultBadgeSize(bName, renderDensity)
@@ -451,7 +452,7 @@ fun MaradonaGitGraphLayout(
     }
 }
 
-private data class PremeasuredGitGraphResult(
+internal data class PremeasuredGitGraphResult(
     val layout: GitGraphDiagramLayout,
     val titleSize: DiagramSize?,
     val branchSizes: Map<String, DiagramSize>,
@@ -762,7 +763,15 @@ internal fun measureGitGraphLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): GitGraphDiagramLayout {
+): GitGraphDiagramLayout = premeasureGitGraphLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureGitGraphLayout(
+    diagram: GitGraphDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredGitGraphResult {
     val allBranchNames = (diagram.branches.map { it.name } + diagram.commits.map { it.branch }).distinct()
     return computePremeasuredGitGraphLayout(
         diagram = diagram,
@@ -771,6 +780,6 @@ internal fun measureGitGraphLayoutForExport(
         layoutOptions = layoutOptions,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).layout
+    )
 }
 

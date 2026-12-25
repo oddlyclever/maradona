@@ -115,6 +115,7 @@ fun MaradonaSankeyLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredSankeyResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -162,14 +163,14 @@ fun MaradonaSankeyLayout(
         ) {
             cached
         } else {
-            computePremeasuredSankeyLayout(
+            (preparedResult ?: computePremeasuredSankeyLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 nodeLabelTexts = nodeLabelTexts,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.labelSizes = pre.labelSizes
@@ -321,7 +322,7 @@ fun MaradonaSankeyLayout(
             null
         }
 
-        val layout = SankeyLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else SankeyLayout.layout(
             diagram = diagram,
             nodeLabelSize = { s ->
                 labelSizesByText[s] ?: SankeyLayout.defaultLabelSize(s, renderDensity)
@@ -390,7 +391,7 @@ fun MaradonaSankeyLayout(
     }
 }
 
-private data class PremeasuredSankeyResult(
+internal data class PremeasuredSankeyResult(
     val layout: SankeyDiagramLayout,
     val titleSize: DiagramSize?,
     val labelSizes: Map<String, DiagramSize>,
@@ -573,7 +574,15 @@ internal fun measureSankeyLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): SankeyDiagramLayout {
+): SankeyDiagramLayout = premeasureSankeyLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureSankeyLayout(
+    diagram: SankeyDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredSankeyResult {
     val inSums = DoubleArray(diagram.nodes.size)
     val outSums = DoubleArray(diagram.nodes.size)
     val idxById = HashMap<String, Int>(diagram.nodes.size)
@@ -595,6 +604,6 @@ internal fun measureSankeyLayoutForExport(
         nodeLabelTexts = nodeLabelTexts,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).layout
+    )
 }
 

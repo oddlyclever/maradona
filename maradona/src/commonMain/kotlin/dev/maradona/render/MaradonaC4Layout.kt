@@ -165,6 +165,7 @@ fun MaradonaC4Layout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredC4Result?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -202,13 +203,13 @@ fun MaradonaC4Layout(
         ) {
             cached
         } else {
-            computePremeasuredC4Layout(
+            (preparedResult ?: computePremeasuredC4Layout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.elementSizes = pre.elementSizes
@@ -522,7 +523,7 @@ fun MaradonaC4Layout(
             )
         }
 
-        val layout = C4Layout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else C4Layout.layout(
             diagram = diagram,
             elementSizes = elementSizes,
             boundaryHeaderSizes = boundaryHeaderSizes,
@@ -591,7 +592,7 @@ fun MaradonaC4Layout(
     }
 }
 
-private data class PremeasuredC4Result(
+internal data class PremeasuredC4Result(
     val layout: C4DiagramLayout,
     val titleSize: DiagramSize?,
     val elementSizes: Map<String, DiagramSize>,
@@ -1054,11 +1055,19 @@ internal fun measureC4LayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): C4DiagramLayout = computePremeasuredC4Layout(
+): C4DiagramLayout = premeasureC4Layout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureC4Layout(
+    diagram: C4Diagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredC4Result = computePremeasuredC4Layout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

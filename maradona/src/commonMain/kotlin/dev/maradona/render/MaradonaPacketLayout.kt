@@ -91,6 +91,7 @@ fun MaradonaPacketLayout(
     val allBlocks = remember(diagram) { diagram.words.flatten() }
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredPacketResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -112,13 +113,13 @@ fun MaradonaPacketLayout(
         ) {
             cached
         } else {
-            computePremeasuredPacketLayout(
+            (preparedResult ?: computePremeasuredPacketLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.lastDensity = renderDensity
@@ -348,7 +349,7 @@ fun MaradonaPacketLayout(
             null
         }
 
-        val layout = PacketLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else PacketLayout.layout(
             diagram = diagram,
             titleSize = resolvedTitleSize,
             options = scaledOptions,
@@ -448,7 +449,7 @@ fun MaradonaPacketLayout(
     }
 }
 
-private data class PremeasuredPacketResult(
+internal data class PremeasuredPacketResult(
     val layout: PacketDiagramLayout,
     val titleSize: DiagramSize?,
 )
@@ -537,11 +538,19 @@ internal fun measurePacketLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): PacketDiagramLayout = computePremeasuredPacketLayout(
+): PacketDiagramLayout = premeasurePacketLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasurePacketLayout(
+    diagram: PacketDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredPacketResult = computePremeasuredPacketLayout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

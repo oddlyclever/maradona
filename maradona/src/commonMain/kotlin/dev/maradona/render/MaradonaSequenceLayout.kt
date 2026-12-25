@@ -102,6 +102,7 @@ fun MaradonaSequenceLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredSequenceResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -137,7 +138,7 @@ fun MaradonaSequenceLayout(
         ) {
             cached
         } else {
-            computePremeasuredSequenceLayout(
+            (preparedResult ?: computePremeasuredSequenceLayout(
                 diagram = diagram,
                 flatMessages = flatMessages,
                 flatNotes = flatNotes,
@@ -146,7 +147,7 @@ fun MaradonaSequenceLayout(
                 options = options,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.participantLabelSizes = pre.participantLabelSizes
                 holder.messageLabelSizes = pre.messageLabelSizes
@@ -490,7 +491,7 @@ fun MaradonaSequenceLayout(
         val effectiveTitleSize = titlePlaceable?.let { DiagramSize(it.width.toFloat(), it.height.toFloat()) }
             ?: holder.titleSize
 
-        val result = SequenceLayout.layout(
+        val result = if (preparedResult != null) precomputedLayout else SequenceLayout.layout(
             diagram = diagram,
             participantLabelSize = { p -> effectiveParticipantLabelSizes[p.id] ?: DiagramSize(0f, 0f) },
             messageLabelSize = { idx, _ -> effectiveMessageLabelSizes[idx] ?: DiagramSize(0f, 0f) },
@@ -626,7 +627,7 @@ fun MaradonaSequenceLayout(
     }
 }
 
-private data class PremeasuredSequenceResult(
+internal data class PremeasuredSequenceResult(
     val layout: SequenceDiagramLayout,
     val participantLabelSizes: Map<String, DiagramSize>,
     val messageLabelSizes: Map<Int, DiagramSize>,
@@ -1189,7 +1190,15 @@ internal fun measureSequenceLayoutForExport(
     options: SequenceLayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): SequenceDiagramLayout = computePremeasuredSequenceLayout(
+): SequenceDiagramLayout = premeasureSequenceLayout(diagram, theme, options, densityObj, textMeasurer).layout
+
+internal fun premeasureSequenceLayout(
+    diagram: SequenceDiagram,
+    theme: MaradonaTheme,
+    options: SequenceLayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredSequenceResult = computePremeasuredSequenceLayout(
     diagram = diagram,
     flatMessages = collectMessages(diagram.statements),
     flatNotes = collectNotes(diagram.statements),
@@ -1198,5 +1207,5 @@ internal fun measureSequenceLayoutForExport(
     options = options,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

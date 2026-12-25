@@ -99,6 +99,7 @@ fun MaradonaZenUmlLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredZenUmlResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -145,7 +146,7 @@ fun MaradonaZenUmlLayout(
         ) {
             cached
         } else {
-            computePremeasuredZenUmlLayout(
+            (preparedResult ?: computePremeasuredZenUmlLayout(
                 diagram = diagram,
                 effectiveParticipants = effectiveParticipants,
                 msgSpecs = msgSpecs,
@@ -154,7 +155,7 @@ fun MaradonaZenUmlLayout(
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.participantSizes = pre.participantSizes
                 holder.groupHeaderSizes = pre.groupHeaderSizes
@@ -506,7 +507,7 @@ fun MaradonaZenUmlLayout(
             )
         }
 
-        val layout = ZenUmlLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else ZenUmlLayout.layout(
             diagram = diagram,
             participantSizes = participantSizes,
             groupHeaderSizes = groupHeaderSizes,
@@ -641,7 +642,7 @@ fun MaradonaZenUmlLayout(
     }
 }
 
-private data class PremeasuredZenUmlResult(
+internal data class PremeasuredZenUmlResult(
     val layout: ZenUmlDiagramLayout,
     val participantSizes: Map<String, DiagramSize>,
     val groupHeaderSizes: Map<Int, DiagramSize>,
@@ -1220,7 +1221,15 @@ internal fun measureZenUmlLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): ZenUmlDiagramLayout {
+): ZenUmlDiagramLayout = premeasureZenUmlLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureZenUmlLayout(
+    diagram: ZenUmlDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredZenUmlResult {
     val specs = ZenUmlLayout.collectSpecs(diagram)
     val effectiveParticipants = diagram.participants.ifEmpty {
         listOf(ZenUmlParticipant(id = "_STARTER_", label = "Starter"))
@@ -1234,6 +1243,6 @@ internal fun measureZenUmlLayoutForExport(
         layoutOptions = layoutOptions,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).layout
+    )
 }
 

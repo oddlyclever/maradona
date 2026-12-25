@@ -120,6 +120,7 @@ fun MaradonaStateLayout(
     }
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredStateResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -146,14 +147,14 @@ fun MaradonaStateLayout(
         ) {
             cachedNatural
         } else {
-            computePremeasuredStateLayout(
+            (preparedResult ?: computePremeasuredStateLayout(
                 diagram = diagram,
                 compositeIds = compositeIds,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.naturalLayout = pre.naturalLayout
                 holder.adaptedTbLayout = null
                 holder.hdrSizes = pre.hdrSizes
@@ -476,7 +477,7 @@ fun MaradonaStateLayout(
         }
         val effectiveMaxWidth = minOf(boundedWidth, availableWidthPx)
         val breakpoint = 640.dp.roundToPx()
-        val measuredNatural = if (activeCullViewport == null) runLayout(scaledOptions) else naturalLayout
+        val measuredNatural = if (activeCullViewport == null && preparedResult == null) runLayout(scaledOptions) else naturalLayout
         val wantVerticalAtMeasure = autoDirection &&
             (diagram.direction == Direction.LR || diagram.direction == Direction.RL) &&
             layoutOptions.directionOverride == null &&
@@ -580,7 +581,7 @@ fun MaradonaStateLayout(
     }
 }
 
-private data class PremeasuredStateResult(
+internal data class PremeasuredStateResult(
     val naturalLayout: StateDiagramLayout,
     val hdrSizes: Map<String, DiagramSize>,
     val descSizes: Map<String, DiagramSize>,
@@ -1035,7 +1036,15 @@ internal fun measureStateLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): StateDiagramLayout {
+): StateDiagramLayout = premeasureStateLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).naturalLayout
+
+internal fun premeasureStateLayout(
+    diagram: StateDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredStateResult {
     val compositeIds = diagram.states
         .filter { s ->
             s.kind == StateKind.Composite ||
@@ -1051,6 +1060,6 @@ internal fun measureStateLayoutForExport(
         layoutOptions = layoutOptions,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).naturalLayout
+    )
 }
 

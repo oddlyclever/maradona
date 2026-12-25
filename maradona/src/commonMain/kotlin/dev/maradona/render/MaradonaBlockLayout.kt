@@ -98,6 +98,7 @@ fun MaradonaBlockLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredBlockResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -136,14 +137,14 @@ fun MaradonaBlockLayout(
         ) {
             cached
         } else {
-            computePremeasuredBlockLayout(
+            (preparedResult ?: computePremeasuredBlockLayout(
                 diagram = diagram,
                 allNonSpaceBlocks = allNonSpaceBlocks,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.nodeLblSizes = pre.nodeLblSizes
@@ -350,7 +351,7 @@ fun MaradonaBlockLayout(
             )
         }
 
-        val layout = BlockLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else BlockLayout.layout(
             diagram = diagram,
             nodeLabelSize = { blockId, lbl ->
                 nodeLblSizes[blockId] ?: BlockLayout.defaultLabelSize(lbl, renderDensity)
@@ -441,7 +442,7 @@ fun MaradonaBlockLayout(
     }
 }
 
-private data class PremeasuredBlockResult(
+internal data class PremeasuredBlockResult(
     val layout: BlockDiagramLayout,
     val titleSize: DiagramSize?,
     val nodeLblSizes: Map<String, DiagramSize>,
@@ -971,12 +972,20 @@ internal fun measureBlockLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): BlockDiagramLayout = computePremeasuredBlockLayout(
+): BlockDiagramLayout = premeasureBlockLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureBlockLayout(
+    diagram: BlockDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredBlockResult = computePremeasuredBlockLayout(
     diagram = diagram,
     allNonSpaceBlocks = collectNonSpaceBlocks(diagram.children),
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

@@ -92,6 +92,7 @@ fun MaradonaKanbanLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredKanbanResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -113,13 +114,13 @@ fun MaradonaKanbanLayout(
         ) {
             cached
         } else {
-            computePremeasuredKanbanLayout(
+            (preparedResult ?: computePremeasuredKanbanLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.colHdrSizes = pre.colHdrSizes
@@ -401,6 +402,7 @@ fun MaradonaKanbanLayout(
             null
         }
 
+        // A prepared diagram too: laying out is what measures each card's text, and costs little.
         val layout = KanbanLayout.layout(
             diagram = diagram,
             columnHeaderSize = { colIdx, col ->
@@ -519,7 +521,7 @@ fun MaradonaKanbanLayout(
     }
 }
 
-private data class PremeasuredKanbanResult(
+internal data class PremeasuredKanbanResult(
     val layout: KanbanDiagramLayout,
     val titleSize: DiagramSize?,
     val colHdrSizes: Map<Int, DiagramSize>,
@@ -729,11 +731,19 @@ internal fun measureKanbanLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): KanbanDiagramLayout = computePremeasuredKanbanLayout(
+): KanbanDiagramLayout = premeasureKanbanLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureKanbanLayout(
+    diagram: KanbanDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredKanbanResult = computePremeasuredKanbanLayout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

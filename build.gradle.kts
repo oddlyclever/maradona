@@ -148,6 +148,7 @@ val verifyApiDesign = tasks.register("verifyApiDesign") {
             "LayoutForExport",
             "PremeasuredFlowchartResult",
             "PremeasuredSequenceResult",
+            "LocalPremeasuredDiagram",
         )
         for (relPath in requiredAbiFiles) {
             val f = projectRoot.resolve(relPath)
@@ -211,6 +212,7 @@ val verifyApiDesign = tasks.register("verifyApiDesign") {
         // Verify KDoc presence on all primary public entry-point source files
         val publicEntryPointSources = listOf(
             "maradona/src/commonMain/kotlin/dev/maradona/render/MaradonaDiagram.kt" to listOf("fun MaradonaDiagram("),
+            "maradona/src/commonMain/kotlin/dev/maradona/render/MaradonaPreparedDiagram.kt" to listOf("class MaradonaPreparedDiagram ", "fun MaradonaPreparedDiagram("),
             "maradona/src/commonMain/kotlin/dev/maradona/render/MaradonaTheme.kt" to listOf("class MaradonaTheme(", "val LocalMaradonaTheme"),
             "maradona/src/commonMain/kotlin/dev/maradona/parse/MaradonaParser.kt" to listOf("object MaradonaParser", "sealed interface MaradonaDiagramModel"),
             "maradona/src/commonMain/kotlin/dev/maradona/export/MaradonaSvgExporter.kt" to listOf("object MaradonaSvgExporter", "fun exportToSvg("),

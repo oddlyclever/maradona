@@ -6057,6 +6057,22 @@ public final class dev/maradona/render/MaradonaPieLayoutKt {
 	public static final fun MaradonaPieLayout (Ldev/maradona/model/PieDiagram;Ldev/maradona/render/MaradonaTheme;Landroidx/compose/ui/Modifier;Ldev/maradona/layout/LayoutOptions;Ldev/maradona/layout/DiagramRect;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class dev/maradona/render/MaradonaPreparedDiagram {
+	public static final field $stable I
+	public static final field Companion Ldev/maradona/render/MaradonaPreparedDiagram$Companion;
+	public final fun getDensity ()Landroidx/compose/ui/unit/Density;
+	public final fun getSize-YbymL2g ()J
+}
+
+public final class dev/maradona/render/MaradonaPreparedDiagram$Companion {
+	public final fun prepare (Ldev/maradona/parse/MaradonaDiagramModel;Ldev/maradona/render/MaradonaTheme;Landroidx/compose/ui/text/TextMeasurer;Landroidx/compose/ui/unit/Density;Ldev/maradona/layout/LayoutOptions;I)Ldev/maradona/render/MaradonaPreparedDiagram;
+	public static synthetic fun prepare$default (Ldev/maradona/render/MaradonaPreparedDiagram$Companion;Ldev/maradona/parse/MaradonaDiagramModel;Ldev/maradona/render/MaradonaTheme;Landroidx/compose/ui/text/TextMeasurer;Landroidx/compose/ui/unit/Density;Ldev/maradona/layout/LayoutOptions;IILjava/lang/Object;)Ldev/maradona/render/MaradonaPreparedDiagram;
+}
+
+public final class dev/maradona/render/MaradonaPreparedDiagramKt {
+	public static final fun MaradonaPreparedDiagram (Ldev/maradona/render/MaradonaPreparedDiagram;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class dev/maradona/render/MaradonaQuadrantLayoutKt {
 	public static final fun MaradonaQuadrantLayout (Ldev/maradona/model/QuadrantDiagram;Ldev/maradona/render/MaradonaTheme;Landroidx/compose/ui/Modifier;Ldev/maradona/layout/LayoutOptions;Ldev/maradona/layout/DiagramRect;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }

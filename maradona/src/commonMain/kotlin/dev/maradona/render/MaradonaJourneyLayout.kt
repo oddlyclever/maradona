@@ -113,6 +113,7 @@ fun MaradonaJourneyLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredJourneyResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -139,7 +140,7 @@ fun MaradonaJourneyLayout(
         ) {
             cached
         } else {
-            computePremeasuredJourneyLayout(
+            (preparedResult ?: computePremeasuredJourneyLayout(
                 diagram = diagram,
                 allActors = allActors,
                 sectionRuns = sectionRuns,
@@ -147,7 +148,7 @@ fun MaradonaJourneyLayout(
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.actorSizesByName = pre.actorSizesByName
@@ -364,7 +365,7 @@ fun MaradonaJourneyLayout(
             )
         }
 
-        val layout = JourneyLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else JourneyLayout.layout(
             diagram = diagram,
             taskLabelSize = { t ->
                 resolvedTaskLabelSizes[t.id] ?: JourneyLayout.defaultTextSize(t.label, renderDensity)
@@ -448,7 +449,7 @@ fun MaradonaJourneyLayout(
     }
 }
 
-private data class PremeasuredJourneyResult(
+internal data class PremeasuredJourneyResult(
     val layout: JourneyDiagramLayout,
     val titleSize: DiagramSize?,
     val actorSizesByName: Map<String, DiagramSize>,
@@ -733,7 +734,15 @@ internal fun measureJourneyLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): JourneyDiagramLayout = computePremeasuredJourneyLayout(
+): JourneyDiagramLayout = premeasureJourneyLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureJourneyLayout(
+    diagram: JourneyDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredJourneyResult = computePremeasuredJourneyLayout(
     diagram = diagram,
     allActors = JourneyLayout.allActors(diagram),
     sectionRuns = JourneyLayout.buildSectionRuns(diagram),
@@ -741,5 +750,5 @@ internal fun measureJourneyLayoutForExport(
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

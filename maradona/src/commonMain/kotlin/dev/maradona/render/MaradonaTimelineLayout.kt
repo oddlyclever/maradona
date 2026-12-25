@@ -91,6 +91,7 @@ fun MaradonaTimelineLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredTimelineResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -116,14 +117,14 @@ fun MaradonaTimelineLayout(
         ) {
             cached
         } else {
-            computePremeasuredTimelineLayout(
+            (preparedResult ?: computePremeasuredTimelineLayout(
                 diagram = diagram,
                 sectionRuns = sectionRuns,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.secSizesByName = pre.secSizesByName
@@ -342,7 +343,7 @@ fun MaradonaTimelineLayout(
             )
         }
 
-        val layout = TimelineLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else TimelineLayout.layout(
             diagram = diagram,
             periodTitleSize = { p ->
                 resolvedPeriodSizes[p.id] ?: TimelineLayout.defaultTextSize(p.title, renderDensity)
@@ -432,7 +433,7 @@ fun MaradonaTimelineLayout(
     }
 }
 
-private data class PremeasuredTimelineResult(
+internal data class PremeasuredTimelineResult(
     val layout: TimelineDiagramLayout,
     val titleSize: DiagramSize?,
     val secSizesByName: Map<String, DiagramSize>,
@@ -674,12 +675,20 @@ internal fun measureTimelineLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): TimelineDiagramLayout = computePremeasuredTimelineLayout(
+): TimelineDiagramLayout = premeasureTimelineLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureTimelineLayout(
+    diagram: TimelineDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredTimelineResult = computePremeasuredTimelineLayout(
     diagram = diagram,
     sectionRuns = TimelineLayout.buildSectionRuns(diagram),
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

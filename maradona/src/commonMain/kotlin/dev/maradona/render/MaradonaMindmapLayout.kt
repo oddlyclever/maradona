@@ -123,6 +123,7 @@ fun MaradonaMindmapLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredMindmapResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -159,13 +160,13 @@ fun MaradonaMindmapLayout(
         ) {
             cached
         } else {
-            computePremeasuredMindmapLayout(
+            (preparedResult ?: computePremeasuredMindmapLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.nodeSizes = pre.nodeSizes
@@ -329,7 +330,7 @@ fun MaradonaMindmapLayout(
             )
         }
 
-        val result = MindmapLayout.layout(
+        val result = if (preparedResult != null) precomputedLayout else MindmapLayout.layout(
             diagram = diagram,
             nodeSize = { sizesById.getValue(it.id) },
             titleSize = resolvedTitleSize,
@@ -385,7 +386,7 @@ fun MaradonaMindmapLayout(
     }
 }
 
-private data class PremeasuredMindmapResult(
+internal data class PremeasuredMindmapResult(
     val layout: MindmapDiagramLayout,
     val titleSize: DiagramSize?,
     val nodeSizes: Map<String, DiagramSize>,
@@ -607,11 +608,19 @@ internal fun measureMindmapLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): MindmapDiagramLayout = computePremeasuredMindmapLayout(
+): MindmapDiagramLayout = premeasureMindmapLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureMindmapLayout(
+    diagram: MindmapDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredMindmapResult = computePremeasuredMindmapLayout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

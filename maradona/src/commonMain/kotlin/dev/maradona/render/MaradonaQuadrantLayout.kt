@@ -91,6 +91,7 @@ fun MaradonaQuadrantLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredQuadrantResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -133,7 +134,7 @@ fun MaradonaQuadrantLayout(
         ) {
             cached
         } else {
-            computePremeasuredQuadrantLayout(
+            (preparedResult ?: computePremeasuredQuadrantLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
@@ -141,7 +142,7 @@ fun MaradonaQuadrantLayout(
                 axisSpecs = axisSpecs,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.qSizes = pre.qSizes
@@ -320,7 +321,7 @@ fun MaradonaQuadrantLayout(
             null
         }
 
-        val layout = QuadrantLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else QuadrantLayout.layout(
             diagram = diagram,
             pointLabelSize = { p ->
                 val pl = ptLblPlaceables[p.id]
@@ -423,7 +424,7 @@ fun MaradonaQuadrantLayout(
     }
 }
 
-private data class PremeasuredQuadrantResult(
+internal data class PremeasuredQuadrantResult(
     val layout: QuadrantDiagramLayout,
     val titleSize: DiagramSize?,
     val qSizes: Map<Int, DiagramSize>,
@@ -603,7 +604,15 @@ internal fun measureQuadrantLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): QuadrantDiagramLayout {
+): QuadrantDiagramLayout = premeasureQuadrantLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureQuadrantLayout(
+    diagram: QuadrantDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredQuadrantResult {
     val quadrantSpecs = listOf(1, 2, 3, 4).mapNotNull { qNum ->
         val txt = when (qNum) {
             1 -> diagram.quadrant1Text
@@ -629,6 +638,6 @@ internal fun measureQuadrantLayoutForExport(
         axisSpecs = axisSpecs,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).layout
+    )
 }
 

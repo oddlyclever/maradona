@@ -127,6 +127,7 @@ fun MaradonaXyChartLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredXyChartResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -196,7 +197,7 @@ fun MaradonaXyChartLayout(
         ) {
             cached
         } else {
-            computePremeasuredXyChartLayout(
+            (preparedResult ?: computePremeasuredXyChartLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
@@ -206,7 +207,7 @@ fun MaradonaXyChartLayout(
                 pointAndDataLabels = pointAndDataLabels,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.tickSizes = pre.tickSizes
@@ -537,7 +538,7 @@ fun MaradonaXyChartLayout(
             null
         }
 
-        val layout = XyChartLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else XyChartLayout.layout(
             diagram = diagram,
             tickLabelSize = { s ->
                 tickMeasSizes[s] ?: XyChartLayout.defaultTickLabelSize(s, renderDensity)
@@ -691,7 +692,7 @@ fun MaradonaXyChartLayout(
     }
 }
 
-private data class PremeasuredXyChartResult(
+internal data class PremeasuredXyChartResult(
     val layout: XyChartDiagramLayout,
     val titleSize: DiagramSize?,
     val tickSizes: Map<String, DiagramSize>,
@@ -1019,7 +1020,15 @@ internal fun measureXyChartLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): XyChartDiagramLayout {
+): XyChartDiagramLayout = premeasureXyChartLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureXyChartLayout(
+    diagram: XyChartDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredXyChartResult {
     val xAxisPreviewTicks = when (val xa = diagram.xAxis) {
         is XyAxisSpec.BandAxis -> xa.categories
         is XyAxisSpec.LinearAxis -> {
@@ -1062,6 +1071,6 @@ internal fun measureXyChartLayoutForExport(
         pointAndDataLabels = pointAndDataLabels,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).layout
+    )
 }
 

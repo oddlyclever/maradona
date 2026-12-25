@@ -111,6 +111,7 @@ fun MaradonaRequirementLayout(
     }
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredRequirementResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -136,7 +137,7 @@ fun MaradonaRequirementLayout(
         ) {
             cachedNatural
         } else {
-            computePremeasuredRequirementLayout(
+            (preparedResult ?: computePremeasuredRequirementLayout(
                 diagram = diagram,
                 allItems = allItems,
                 idxByName = idxByName,
@@ -144,7 +145,7 @@ fun MaradonaRequirementLayout(
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.naturalLayout = pre.naturalLayout
                 holder.adaptedTbLayout = null
                 holder.titleSize = pre.titleSize
@@ -454,7 +455,7 @@ fun MaradonaRequirementLayout(
             )
 
         val baseOptions = layoutOptions.copy(density = renderDensity)
-        var layout = RequirementLayout.layout(
+        var layout = if (preparedResult != null) precomputedLayout else RequirementLayout.layout(
             diagram = diagram,
             itemBoxSize = ::computeMetrics,
             relationLabelSize = { relIdx, rel ->
@@ -638,7 +639,7 @@ private fun computeRequirementBoxMetrics(
     )
 }
 
-private data class PremeasuredRequirementResult(
+internal data class PremeasuredRequirementResult(
     val naturalLayout: RequirementDiagramLayout,
     val titleSize: DiagramSize?,
     val stereoSizes: Map<Int, DiagramSize>,
@@ -929,7 +930,15 @@ internal fun measureRequirementLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): RequirementDiagramLayout {
+): RequirementDiagramLayout = premeasureRequirementLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).naturalLayout
+
+internal fun premeasureRequirementLayout(
+    diagram: RequirementDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredRequirementResult {
     val allItems = diagram.items
     val idxByName = HashMap<String, Int>(allItems.size).apply {
         for ((i, it) in allItems.withIndex()) put(it.name, i)
@@ -942,6 +951,6 @@ internal fun measureRequirementLayoutForExport(
         layoutOptions = layoutOptions,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).naturalLayout
+    )
 }
 

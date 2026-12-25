@@ -92,6 +92,7 @@ fun MaradonaArchitectureLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredArchitectureResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -129,13 +130,13 @@ fun MaradonaArchitectureLayout(
         ) {
             cached
         } else {
-            computePremeasuredArchitectureLayout(
+            (preparedResult ?: computePremeasuredArchitectureLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.grpLblSizes = pre.grpLblSizes
@@ -383,7 +384,7 @@ fun MaradonaArchitectureLayout(
             )
         }
 
-        val layout = ArchitectureLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else ArchitectureLayout.layout(
             diagram = diagram,
             serviceLabelSize = { svcId, lbl ->
                 svcLblSizes[svcId] ?: ArchitectureLayout.defaultLabelSize(lbl, renderDensity)
@@ -494,7 +495,7 @@ fun MaradonaArchitectureLayout(
     }
 }
 
-private data class PremeasuredArchitectureResult(
+internal data class PremeasuredArchitectureResult(
     val layout: ArchitectureDiagramLayout,
     val titleSize: DiagramSize?,
     val grpLblSizes: Map<String, DiagramSize>,
@@ -905,11 +906,19 @@ internal fun measureArchitectureLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): ArchitectureDiagramLayout = computePremeasuredArchitectureLayout(
+): ArchitectureDiagramLayout = premeasureArchitectureLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureArchitectureLayout(
+    diagram: ArchitectureDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredArchitectureResult = computePremeasuredArchitectureLayout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).layout
+)
 

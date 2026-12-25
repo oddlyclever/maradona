@@ -106,6 +106,7 @@ fun MaradonaErLayout(
     val relDescriptions = remember(diagram) { erRelationshipDescriptions(diagram) }
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredErResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -132,13 +133,13 @@ fun MaradonaErLayout(
         ) {
             cachedNatural
         } else {
-            computePremeasuredErLayout(
+            (preparedResult ?: computePremeasuredErLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.naturalLayout = pre.naturalLayout
                 holder.adaptedTbLayout = null
                 holder.hdrSizes = pre.hdrSizes
@@ -489,7 +490,7 @@ fun MaradonaErLayout(
         }
         val effectiveMaxWidth = minOf(boundedWidth, availableWidthPx)
         val breakpoint = 640.dp.roundToPx()
-        val measuredNatural = if (activeCullViewport == null) runLayout(scaledOptions) else naturalLayout
+        val measuredNatural = if (activeCullViewport == null && preparedResult == null) runLayout(scaledOptions) else naturalLayout
         val wantVerticalAtMeasure = autoDirection &&
             (diagram.direction == Direction.LR || diagram.direction == Direction.RL) &&
             layoutOptions.directionOverride == null &&
@@ -603,7 +604,7 @@ fun MaradonaErLayout(
     }
 }
 
-private data class PremeasuredErResult(
+internal data class PremeasuredErResult(
     val naturalLayout: ErDiagramLayout,
     val hdrSizes: Map<String, DiagramSize>,
     val cellSizes: Map<String, DiagramSize>,
@@ -1048,11 +1049,19 @@ internal fun measureErLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): ErDiagramLayout = computePremeasuredErLayout(
+): ErDiagramLayout = premeasureErLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).naturalLayout
+
+internal fun premeasureErLayout(
+    diagram: ErDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredErResult = computePremeasuredErLayout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).naturalLayout
+)
 

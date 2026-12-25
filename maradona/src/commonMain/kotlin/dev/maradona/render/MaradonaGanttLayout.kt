@@ -96,6 +96,7 @@ fun MaradonaGanttLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredGanttResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -124,7 +125,7 @@ fun MaradonaGanttLayout(
         ) {
             cached
         } else {
-            computePremeasuredGanttLayout(
+            (preparedResult ?: computePremeasuredGanttLayout(
                 diagram = diagram,
                 allSectionNames = allSectionNames,
                 candidateTicks = candidateTicks,
@@ -132,7 +133,7 @@ fun MaradonaGanttLayout(
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.sectionSizes = pre.sectionSizes
@@ -369,7 +370,7 @@ fun MaradonaGanttLayout(
             )
         }
 
-        val layout = GanttLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else GanttLayout.layout(
             diagram = diagram,
             taskLabelSize = { t ->
                 resolvedTaskLabelSizes[t.id] ?: GanttLayout.defaultLabelSize(t.label, renderDensity)
@@ -465,7 +466,7 @@ fun MaradonaGanttLayout(
     }
 }
 
-private data class PremeasuredGanttResult(
+internal data class PremeasuredGanttResult(
     val layout: GanttDiagramLayout,
     val titleSize: DiagramSize?,
     val sectionSizes: Map<String, DiagramSize>,
@@ -706,7 +707,15 @@ internal fun measureGanttLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): GanttDiagramLayout {
+): GanttDiagramLayout = premeasureGanttLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasureGanttLayout(
+    diagram: GanttDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredGanttResult {
     val allSectionNames = (diagram.sections + diagram.tasks.mapNotNull { it.section }).distinct()
     val candidateTicks = GanttLayout.candidateTicks(diagram)
     return computePremeasuredGanttLayout(
@@ -717,6 +726,6 @@ internal fun measureGanttLayoutForExport(
         layoutOptions = layoutOptions,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).layout
+    )
 }
 

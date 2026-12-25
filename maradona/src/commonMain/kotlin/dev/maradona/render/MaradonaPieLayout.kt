@@ -139,6 +139,7 @@ fun MaradonaPieLayout(
     val uriHandler = LocalUriHandler.current
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredPieResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -165,7 +166,7 @@ fun MaradonaPieLayout(
         ) {
             cached
         } else {
-            computePremeasuredPieLayout(
+            (preparedResult ?: computePremeasuredPieLayout(
                 diagram = diagram,
                 validSlices = validSlices,
                 fractions = fractions,
@@ -173,7 +174,7 @@ fun MaradonaPieLayout(
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.layout = pre.layout
                 holder.titleSize = pre.titleSize
                 holder.pctSizes = pre.pctSizes
@@ -359,7 +360,7 @@ fun MaradonaPieLayout(
             )
         }
 
-        val layout = PieLayout.layout(
+        val layout = if (preparedResult != null) precomputedLayout else PieLayout.layout(
             diagram = diagram,
             pctLabelSize = { idx, s ->
                 resolvedPctSizes[idx] ?: PieLayout.defaultLabelSize(s, renderDensity)
@@ -422,7 +423,7 @@ fun MaradonaPieLayout(
     }
 }
 
-private data class PremeasuredPieResult(
+internal data class PremeasuredPieResult(
     val layout: PieDiagramLayout,
     val titleSize: DiagramSize?,
     val pctSizes: Map<Int, DiagramSize>,
@@ -603,7 +604,15 @@ internal fun measurePieLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): PieDiagramLayout {
+): PieDiagramLayout = premeasurePieLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
+
+internal fun premeasurePieLayout(
+    diagram: PieDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredPieResult {
     val validSlices = PieLayout.validSlices(diagram)
     val fractions = PieLayout.sliceFractions(validSlices)
     return computePremeasuredPieLayout(
@@ -614,6 +623,6 @@ internal fun measurePieLayoutForExport(
         layoutOptions = layoutOptions,
         densityObj = densityObj,
         textMeasurer = textMeasurer,
-    ).layout
+    )
 }
 

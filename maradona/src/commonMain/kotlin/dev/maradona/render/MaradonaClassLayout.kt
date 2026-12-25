@@ -117,6 +117,7 @@ fun MaradonaClassLayout(
     val relationDescriptions = remember(diagram) { classRelationDescriptions(diagram) }
     val textMeasurer = rememberTextMeasurer()
     val densityObj = LocalDensity.current
+    val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredClassResult?
     val renderDensity = densityObj.density
     val renderFontScale = densityObj.fontScale
     val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -143,13 +144,13 @@ fun MaradonaClassLayout(
         ) {
             cachedNatural
         } else {
-            computePremeasuredClassLayout(
+            (preparedResult ?: computePremeasuredClassLayout(
                 diagram = diagram,
                 theme = theme,
                 layoutOptions = layoutOptions,
                 densityObj = densityObj,
                 textMeasurer = textMeasurer,
-            ).also { pre ->
+            )).also { pre ->
                 holder.naturalLayout = pre.naturalLayout
                 holder.adaptedTbLayout = null
                 holder.hdrSizes = pre.hdrSizes
@@ -588,7 +589,7 @@ fun MaradonaClassLayout(
         }
         val effectiveMaxWidth = minOf(boundedWidth, availableWidthPx)
         val breakpoint = 640.dp.roundToPx()
-        val measuredNatural = if (activeCullViewport == null) runLayout(scaledOptions) else naturalLayout
+        val measuredNatural = if (activeCullViewport == null && preparedResult == null) runLayout(scaledOptions) else naturalLayout
         val wantVerticalAtMeasure = autoDirection &&
             (diagram.direction == Direction.LR || diagram.direction == Direction.RL) &&
             layoutOptions.directionOverride == null &&
@@ -714,7 +715,7 @@ fun MaradonaClassLayout(
     }
 }
 
-private data class PremeasuredClassResult(
+internal data class PremeasuredClassResult(
     val naturalLayout: ClassDiagramLayout,
     val hdrSizes: Map<String, DiagramSize>,
     val attrSizes: Map<String, DiagramSize>,
@@ -1276,11 +1277,19 @@ internal fun measureClassLayoutForExport(
     layoutOptions: LayoutOptions,
     densityObj: Density,
     textMeasurer: TextMeasurer,
-): ClassDiagramLayout = computePremeasuredClassLayout(
+): ClassDiagramLayout = premeasureClassLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).naturalLayout
+
+internal fun premeasureClassLayout(
+    diagram: ClassDiagram,
+    theme: MaradonaTheme,
+    layoutOptions: LayoutOptions,
+    densityObj: Density,
+    textMeasurer: TextMeasurer,
+): PremeasuredClassResult = computePremeasuredClassLayout(
     diagram = diagram,
     theme = theme,
     layoutOptions = layoutOptions,
     densityObj = densityObj,
     textMeasurer = textMeasurer,
-).naturalLayout
+)
 
