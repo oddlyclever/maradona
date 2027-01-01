@@ -92,7 +92,33 @@ internal class DagreGraph(
     private val compound: Boolean = false,
 ) {
     val nodes = LinkedHashMap<String, DagreNode>()
-    val edges = LinkedHashMap<EdgeKey, DagreEdge>()
+    private val edgesByKey = LinkedHashMap<EdgeKey, DagreEdge>()
+    val edges: Map<EdgeKey, DagreEdge> get() = edgesByKey
+
+    /**
+     * A node's own edges, each map in the order the edges were added to the graph. Without them every question about a
+     * node's neighbours reads all the edges, and the layout of a dense chart asks it once per node in every sweep.
+     */
+    private class Incident {
+        val outgoing = LinkedHashMap<EdgeKey, DagreEdge>()
+        val incoming = LinkedHashMap<EdgeKey, DagreEdge>()
+        val all = LinkedHashMap<EdgeKey, DagreEdge>()
+    }
+
+    private val incident = HashMap<String, Incident>()
+
+    private fun putEdge(key: EdgeKey, label: DagreEdge) {
+        edgesByKey[key] = label
+        incident.getOrPut(key.v) { Incident() }.let { it.outgoing[key] = label; it.all[key] = label }
+        incident.getOrPut(key.w) { Incident() }.let { it.incoming[key] = label; it.all[key] = label }
+    }
+
+    private fun dropEdge(key: EdgeKey) {
+        if (edgesByKey.remove(key) == null) return
+        incident[key.v]?.let { it.outgoing.remove(key); it.all.remove(key) }
+        incident[key.w]?.let { it.incoming.remove(key); it.all.remove(key) }
+    }
+
     private val children = LinkedHashMap<String, MutableList<String>>()
     private val parents = LinkedHashMap<String, String>()
 
@@ -134,7 +160,8 @@ internal class DagreGraph(
 
     fun removeNode(v: String) {
         nodes.remove(v)
-        edges.keys.filter { it.v == v || it.w == v }.forEach { edges.remove(it) }
+        incident[v]?.all?.keys?.toList()?.forEach(::dropEdge)
+        incident.remove(v)
         children.remove(v)
         parents.remove(v)
     }
@@ -144,7 +171,7 @@ internal class DagreGraph(
         label.v = v
         label.w = w
         label.name = name
-        edges[EdgeKey(v, w, if (multigraph) name else null)] = label
+        putEdge(EdgeKey(v, w, if (multigraph) name else null), label)
         return label
     }
 
@@ -154,14 +181,14 @@ internal class DagreGraph(
 
     fun hasEdge(v: String, w: String, name: String? = null): Boolean = edge(v, w, name) != null
     fun removeEdge(v: String, w: String, name: String? = null) {
-        edges.remove(EdgeKey(v, w, if (multigraph) name else null))
-        if (!directed) edges.remove(EdgeKey(w, v, if (multigraph) name else null))
+        dropEdge(EdgeKey(v, w, if (multigraph) name else null))
+        if (!directed) dropEdge(EdgeKey(w, v, if (multigraph) name else null))
     }
 
     fun edgeList(): List<DagreEdge> = edges.values.toList()
-    fun outEdges(v: String): List<DagreEdge> = edges.values.filter { it.v == v }
-    fun inEdges(v: String): List<DagreEdge> = edges.values.filter { it.w == v }
-    fun nodeEdges(v: String): List<DagreEdge> = edges.values.filter { it.v == v || it.w == v }
+    fun outEdges(v: String): List<DagreEdge> = incident[v]?.outgoing?.values?.toList().orEmpty()
+    fun inEdges(v: String): List<DagreEdge> = incident[v]?.incoming?.values?.toList().orEmpty()
+    fun nodeEdges(v: String): List<DagreEdge> = incident[v]?.all?.values?.toList().orEmpty()
 
     fun successors(v: String): List<String> = outEdges(v).map { it.w }.distinct()
     fun predecessors(v: String): List<String> = if (directed) inEdges(v).map { it.v }.distinct() else successors(v)

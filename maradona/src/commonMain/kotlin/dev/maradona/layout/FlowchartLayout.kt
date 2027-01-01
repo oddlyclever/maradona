@@ -125,7 +125,7 @@ object FlowchartLayout {
                 clusters = chart.subgraphs.map {
                     dev.maradona.layout.dagre.Dagre.ClusterSpec(it.id, 0f)
                 },
-                clusterOf = { id -> chart.nodes.firstOrNull { it.id == id }?.subgraphId },
+                clusterOf = clusterOf::get,
                 nodesep = options.nodeGap,
                 ranksep = options.layerGap,
             )

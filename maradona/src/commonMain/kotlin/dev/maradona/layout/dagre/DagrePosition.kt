@@ -22,6 +22,8 @@ private fun positionY(g: DagreGraph) {
     val layering = g.layerMatrix()
     var prevY = 0f
     for (layer in layering) {
+        // The unconnected parts of a chart are ranked apart, which can leave a rank between them with nothing in it.
+        if (layer.isEmpty()) continue
         val maxHeight = layer.maxOf { g.node(it).height }
         for (v in layer) g.node(v).y = prevY + maxHeight / 2f
         prevY += maxHeight + g.ranksep
@@ -257,6 +259,8 @@ private object PreferencesConflictFinder {
         // Type 1: a non-inner segment crossing an inner one.
         for (i in 1 until layering.size) {
             val prevLayer = layering[i - 1]
+            val prevPos = HashMap<String, Int>()
+            for ((order, v) in prevLayer.withIndex()) prevPos[v] = order
             var k0 = 0
             var scanPos = 0
             val prevLayerLength = prevLayer.size
@@ -264,11 +268,11 @@ private object PreferencesConflictFinder {
 
             for ((i2, v) in layering[i].withIndex()) {
                 val w = otherInnerSegmentNode(g, v)
-                val k1 = if (w != null) prevLayer.indexOf(w) else prevLayerLength
+                val k1 = if (w != null) prevPos[w] ?: -1 else prevLayerLength
                 if (w != null || v == lastNode) {
                     for (scanNode in layering[i].subList(scanPos, i2 + 1)) {
                         for (u in g.predecessors(scanNode)) {
-                            val uPos = prevLayer.indexOf(u)
+                            val uPos = prevPos[u] ?: -1
                             if ((uPos < k0 || k1 < uPos) && !(g.node(u).isDummy && g.node(scanNode).isDummy)) {
                                 add(u, scanNode)
                             }

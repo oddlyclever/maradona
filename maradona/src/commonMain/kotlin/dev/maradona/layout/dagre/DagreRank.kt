@@ -209,6 +209,8 @@ private fun enterEdge(t: DagreGraph, g: DagreGraph, edge: DagreEdge): DagreEdge?
     val tail = if (flip) wLabel else vLabel
 
     val candidates = g.edgeList().filter { candidate ->
+        // A chart in several unconnected parts has edges the tree never reached.
+        if (!t.hasNode(candidate.v) || !t.hasNode(candidate.w)) return@filter false
         val vIsDesc = isDescendant(t.node(candidate.v).low, t.node(candidate.v).lim, tail.low, tail.lim)
         val wIsDesc = isDescendant(t.node(candidate.w).low, t.node(candidate.w).lim, tail.low, tail.lim)
         flip == vIsDesc && flip != wIsDesc

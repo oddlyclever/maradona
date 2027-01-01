@@ -3,9 +3,12 @@ package dev.maradona.layout
 import dev.maradona.model.Direction
 import dev.maradona.model.FlowNode
 import dev.maradona.parse.FlowchartParser
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTimedValue
 
 class FlowchartLayoutTest {
 
@@ -42,6 +45,50 @@ class FlowchartLayoutTest {
         assertTrue(layout.node("A")!!.rect.y < layout.node("B")!!.rect.y)
         assertTrue(layout.node("B")!!.rect.y < layout.node("E")!!.rect.y)
         assertTrue(layout.width > 0f && layout.height > 0f)
+    }
+
+    private fun assertNodesApart(layout: DiagramLayout) {
+        for (i in layout.nodes.indices) for (j in i + 1 until layout.nodes.size) {
+            val a = layout.nodes[i].rect
+            val b = layout.nodes[j].rect
+            val overlap = a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom
+            assertTrue(!overlap, "Nodes overlap: ${layout.nodes[i].node.id} vs ${layout.nodes[j].node.id}")
+        }
+    }
+
+    /** [nodes] nodes with [edges] different connections between them, the same ones each time. */
+    private fun randomChart(seed: Int, nodes: Int, edges: Int): String {
+        val random = Random(seed)
+        val connections = LinkedHashSet<Pair<Int, Int>>()
+        while (connections.size < edges) {
+            val from = random.nextInt(nodes)
+            val to = random.nextInt(nodes)
+            if (from != to) connections += from to to
+        }
+        return "flowchart TD\n" + (0 until nodes).joinToString("\n") { "  n$it[Step number $it]" } + "\n" +
+            connections.joinToString("\n") { (from, to) -> "  n$from --> n$to" }
+    }
+
+    @Test
+    fun aDenseChartIsLaidOutInReasonableTime() {
+        val (layout, time) = measureTimedValue { layoutOf(randomChart(seed = 4, nodes = 60, edges = 200)) }
+        assertEquals(60, layout.nodes.size)
+        assertTrue(layout.edges.all { it.points.size >= 2 })
+        assertNodesApart(layout)
+        // It takes some hundredths of a second on a desktop, and took over a hundred times as long when each look at a
+        // node's neighbours read every edge.
+        assertTrue(time < 30.seconds, "It took $time")
+    }
+
+    @Test
+    fun aChartInUnconnectedPartsIsLaidOut() {
+        // Enough of them that some have to improve their ranking, and some leave a rank empty between two parts.
+        for (seed in 0 until 300) {
+            val layout = layoutOf(randomChart(seed, nodes = 24, edges = 30))
+            assertEquals(24, layout.nodes.size)
+            assertEquals(30, layout.edges.size)
+            assertNodesApart(layout)
+        }
     }
 
     @Test

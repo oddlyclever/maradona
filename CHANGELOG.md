@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Laying out a dense flowchart, class, state or entity diagram no longer takes minutes. Finding a node's neighbours read every edge of the chart, for every node and in every pass: 90 nodes with 389 connections took over nine minutes and now take a fraction of a second. What is drawn does not change.
+- A flowchart in several unconnected parts could fail to lay out, with `Key … is missing in the map`.
 - Flowchart arrows accept an inline label with no spaces around it, as in `A -.text.-> B` and `A --text--> B`.
 - State diagram labels, descriptions and transition labels decode `#quot;`, `#35;` and the HTML entities, as flowchart labels do, and a semicolon that ends an entity no longer ends the statement.
 - An entity is decoded once: `#38;lt;` is the text `&lt;`, not `<`.

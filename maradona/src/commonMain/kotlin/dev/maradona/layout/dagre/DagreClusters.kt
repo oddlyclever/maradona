@@ -100,7 +100,7 @@ internal fun DagreGraph.cleanupNestingGraph() {
     val root = nestingRoot ?: return
     removeNode(root)
     nestingRoot = null
-    for (key in edges.keys.filter { edges.getValue(it).nestingEdge }) edges.remove(key)
+    for (e in edgeList()) if (e.nestingEdge) removeEdge(e.v, e.w, e.name)
 }
 
 /** `add-border-segments.js`. */
