@@ -27,11 +27,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -105,7 +103,7 @@ fun MaradonaRadarLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { RadarLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredRadarResult?
     val renderDensity = densityObj.density
@@ -472,7 +470,7 @@ private fun computePremeasuredRadarLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredRadarResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.takeIf { it.isNotBlank() }?.let { title ->
@@ -714,7 +712,7 @@ internal fun measureRadarLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): RadarDiagramLayout = premeasureRadarLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureRadarLayout(
@@ -722,7 +720,7 @@ internal fun premeasureRadarLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredRadarResult = computePremeasuredRadarLayout(
     diagram = diagram,
     theme = theme,

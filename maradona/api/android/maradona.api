@@ -6065,8 +6065,8 @@ public final class dev/maradona/render/MaradonaPreparedDiagram {
 }
 
 public final class dev/maradona/render/MaradonaPreparedDiagram$Companion {
-	public final fun prepare (Ldev/maradona/parse/MaradonaDiagramModel;Ldev/maradona/render/MaradonaTheme;Landroidx/compose/ui/text/TextMeasurer;Landroidx/compose/ui/unit/Density;Ldev/maradona/layout/LayoutOptions;I)Ldev/maradona/render/MaradonaPreparedDiagram;
-	public static synthetic fun prepare$default (Ldev/maradona/render/MaradonaPreparedDiagram$Companion;Ldev/maradona/parse/MaradonaDiagramModel;Ldev/maradona/render/MaradonaTheme;Landroidx/compose/ui/text/TextMeasurer;Landroidx/compose/ui/unit/Density;Ldev/maradona/layout/LayoutOptions;IILjava/lang/Object;)Ldev/maradona/render/MaradonaPreparedDiagram;
+	public final fun prepare (Ldev/maradona/parse/MaradonaDiagramModel;Ldev/maradona/render/MaradonaTheme;Landroidx/compose/ui/text/TextMeasurer;Landroidx/compose/ui/unit/Density;Ldev/maradona/layout/LayoutOptions;ILkotlin/jvm/functions/Function1;)Ldev/maradona/render/MaradonaPreparedDiagram;
+	public static synthetic fun prepare$default (Ldev/maradona/render/MaradonaPreparedDiagram$Companion;Ldev/maradona/parse/MaradonaDiagramModel;Ldev/maradona/render/MaradonaTheme;Landroidx/compose/ui/text/TextMeasurer;Landroidx/compose/ui/unit/Density;Ldev/maradona/layout/LayoutOptions;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/maradona/render/MaradonaPreparedDiagram;
 }
 
 public final class dev/maradona/render/MaradonaPreparedDiagramKt {

@@ -27,11 +27,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -137,7 +135,7 @@ fun MaradonaPieLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { PieLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredPieResult?
     val renderDensity = densityObj.density
@@ -437,7 +435,7 @@ private fun computePremeasuredPieLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredPieResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.let { title ->
@@ -603,7 +601,7 @@ internal fun measurePieLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PieDiagramLayout = premeasurePieLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasurePieLayout(
@@ -611,7 +609,7 @@ internal fun premeasurePieLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredPieResult {
     val validSlices = PieLayout.validSlices(diagram)
     val fractions = PieLayout.sliceFractions(validSlices)

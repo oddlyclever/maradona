@@ -23,11 +23,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -89,7 +87,7 @@ fun MaradonaQuadrantLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { QuadrantLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredQuadrantResult?
     val renderDensity = densityObj.density
@@ -439,7 +437,7 @@ private fun computePremeasuredQuadrantLayout(
     quadrantSpecs: List<Pair<Int, String>>,
     axisSpecs: List<Pair<Int, String>>,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredQuadrantResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.let { title ->
@@ -603,7 +601,7 @@ internal fun measureQuadrantLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): QuadrantDiagramLayout = premeasureQuadrantLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureQuadrantLayout(
@@ -611,7 +609,7 @@ internal fun premeasureQuadrantLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredQuadrantResult {
     val quadrantSpecs = listOf(1, 2, 3, 4).mapNotNull { qNum ->
         val txt = when (qNum) {

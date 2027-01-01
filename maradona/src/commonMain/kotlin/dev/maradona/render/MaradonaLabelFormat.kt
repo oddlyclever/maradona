@@ -14,7 +14,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -838,7 +837,7 @@ internal fun wrapFormattedLabelLines(
     label: String,
     fontSp: Float,
     maxWidth: Float,
-    textMeasurer: TextMeasurer? = null,
+    textMeasurer: LabelMeasurer? = null,
     textStyle: TextStyle? = null,
     density: Density = Density(1f, 1f),
     includeInlineImages: Boolean = false,

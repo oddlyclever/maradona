@@ -31,11 +31,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -163,7 +161,7 @@ fun MaradonaC4Layout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { C4LayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredC4Result?
     val renderDensity = densityObj.density
@@ -605,7 +603,7 @@ private fun computePremeasuredC4Layout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredC4Result {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.takeIf { it.isNotBlank() }?.let { title ->
@@ -1054,7 +1052,7 @@ internal fun measureC4LayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): C4DiagramLayout = premeasureC4Layout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureC4Layout(
@@ -1062,7 +1060,7 @@ internal fun premeasureC4Layout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredC4Result = computePremeasuredC4Layout(
     diagram = diagram,
     theme = theme,

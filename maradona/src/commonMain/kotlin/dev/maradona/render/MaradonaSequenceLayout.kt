@@ -30,11 +30,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -100,7 +98,7 @@ fun MaradonaSequenceLayout(
 ) {
     val holder = remember(diagram, theme, options) { SequenceLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredSequenceResult?
     val renderDensity = densityObj.density
@@ -646,7 +644,7 @@ private fun computePremeasuredSequenceLayout(
     theme: MaradonaTheme,
     options: SequenceLayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredSequenceResult {
     val renderDensity = densityObj.density
     val nodeStyle = TextStyle(
@@ -1189,7 +1187,7 @@ internal fun measureSequenceLayoutForExport(
     theme: MaradonaTheme,
     options: SequenceLayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): SequenceDiagramLayout = premeasureSequenceLayout(diagram, theme, options, densityObj, textMeasurer).layout
 
 internal fun premeasureSequenceLayout(
@@ -1197,7 +1195,7 @@ internal fun premeasureSequenceLayout(
     theme: MaradonaTheme,
     options: SequenceLayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredSequenceResult = computePremeasuredSequenceLayout(
     diagram = diagram,
     flatMessages = collectMessages(diagram.statements),

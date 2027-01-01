@@ -27,11 +27,9 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -121,7 +119,7 @@ fun MaradonaMindmapLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { MindmapLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredMindmapResult?
     val renderDensity = densityObj.density
@@ -397,7 +395,7 @@ private fun computePremeasuredMindmapLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredMindmapResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.let { title ->
@@ -607,7 +605,7 @@ internal fun measureMindmapLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): MindmapDiagramLayout = premeasureMindmapLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureMindmapLayout(
@@ -615,7 +613,7 @@ internal fun premeasureMindmapLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredMindmapResult = computePremeasuredMindmapLayout(
     diagram = diagram,
     theme = theme,

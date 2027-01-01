@@ -25,11 +25,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -149,7 +147,7 @@ fun MaradonaLayout(
 ) {
     val holder = remember(chart, theme, layoutOptions) { LayoutHolder() }
     val connections = remember(chart) { connectionDescriptions(chart) }
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(chart, theme, densityObj) as PremeasuredFlowchartResult?
     val renderDensity = densityObj.density
@@ -486,7 +484,7 @@ private fun computePremeasuredFlowchartLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
     resolvedImageUrls: Set<String>,
 ): PremeasuredFlowchartResult {
     val renderDensity = densityObj.density
@@ -644,7 +642,7 @@ internal fun measureFlowchartLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
     resolvedImageUrls: Set<String> = emptySet(),
 ): DiagramLayout = premeasureFlowchartLayout(chart, theme, layoutOptions, densityObj, textMeasurer, resolvedImageUrls).naturalLayout
 
@@ -653,7 +651,7 @@ internal fun premeasureFlowchartLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
     resolvedImageUrls: Set<String> = emptySet(),
 ): PremeasuredFlowchartResult = computePremeasuredFlowchartLayout(
     chart = chart,

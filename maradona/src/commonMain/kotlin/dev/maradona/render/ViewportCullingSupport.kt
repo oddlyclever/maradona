@@ -3,7 +3,6 @@ package dev.maradona.render
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -88,7 +87,7 @@ internal fun polylineIntersectsViewport(
 }
 
 internal fun measureAnnotatedTextSize(
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
     densityObj: Density,
     text: AnnotatedString,
     style: TextStyle,
@@ -106,7 +105,7 @@ internal fun measureAnnotatedTextSize(
 }
 
 internal fun measurePlainTextSize(
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
     densityObj: Density,
     text: String,
     style: TextStyle,

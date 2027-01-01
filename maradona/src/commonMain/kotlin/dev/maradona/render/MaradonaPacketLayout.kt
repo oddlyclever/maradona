@@ -23,11 +23,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -89,7 +87,7 @@ fun MaradonaPacketLayout(
     val holder = remember(diagram, theme, layoutOptions) { PacketLayoutHolder() }
     val uriHandler = LocalUriHandler.current
     val allBlocks = remember(diagram) { diagram.words.flatten() }
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredPacketResult?
     val renderDensity = densityObj.density
@@ -459,7 +457,7 @@ private fun computePremeasuredPacketLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredPacketResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.takeIf { it.isNotBlank() }?.let { title ->
@@ -537,7 +535,7 @@ internal fun measurePacketLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PacketDiagramLayout = premeasurePacketLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasurePacketLayout(
@@ -545,7 +543,7 @@ internal fun premeasurePacketLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredPacketResult = computePremeasuredPacketLayout(
     diagram = diagram,
     theme = theme,

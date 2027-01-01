@@ -28,11 +28,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -106,7 +104,7 @@ fun MaradonaGitGraphLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { GitGraphLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredGitGraphResult?
     val renderDensity = densityObj.density
@@ -466,7 +464,7 @@ private fun computePremeasuredGitGraphLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredGitGraphResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.let { title ->
@@ -762,7 +760,7 @@ internal fun measureGitGraphLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): GitGraphDiagramLayout = premeasureGitGraphLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureGitGraphLayout(
@@ -770,7 +768,7 @@ internal fun premeasureGitGraphLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredGitGraphResult {
     val allBranchNames = (diagram.branches.map { it.name } + diagram.commits.map { it.branch }).distinct()
     return computePremeasuredGitGraphLayout(

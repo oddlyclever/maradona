@@ -50,11 +50,18 @@ class MaradonaPreparedDiagram internal constructor(
          * Measures and lays out [model]. It touches no composition, so it may run on any thread, with a [textMeasurer]
          * that no other thread is using.
          *
+         * Measuring is another matter. Except on Android, Compose keeps one cache of text styles for the whole program
+         * and does not lock it, so text measured here while the app measures its own on the main thread can end the
+         * program, even with a measurer and a font resolver of one's own. Give a [runMeasurement] that runs what it is
+         * given on the main thread and waits for it: layout, the long part, then stays where it was called.
+         *
          * Images inside labels are not resolved: a diagram that needs [LocalMaradonaImageResolver] is drawn by
          * [MaradonaDiagram]. Prepare again when a font the theme names has finished loading.
          *
          * @param availableWidth The width there is, in pixels at [density]. A diagram drawn sideways that does not fit
          * a width below 640 dp is laid out downwards instead, as [MaradonaDiagram] does with `autoDirection`.
+         * @param runMeasurement Runs each measurement of a label, a short one at a time, and returns once it has run. It
+         * may throw, to give the layout up.
          */
         fun prepare(
             model: MaradonaDiagramModel,
@@ -63,7 +70,9 @@ class MaradonaPreparedDiagram internal constructor(
             density: Density,
             layoutOptions: LayoutOptions = LayoutOptions(),
             availableWidth: Int = Int.MAX_VALUE,
+            runMeasurement: (measure: () -> Unit) -> Unit = { it() },
         ): MaradonaPreparedDiagram {
+            val labels = LabelMeasurer(textMeasurer, runMeasurement)
             var options = layoutOptions
             fun turns(direction: Direction, width: Float): Boolean =
                 (direction == Direction.LR || direction == Direction.RL) &&
@@ -73,81 +82,81 @@ class MaradonaPreparedDiagram internal constructor(
 
             val measured = when (model) {
                 is MaradonaDiagramModel.FlowchartModel -> {
-                    var measured = premeasureFlowchartLayout(model.chart, theme, layoutOptions, density, textMeasurer)
+                    var measured = premeasureFlowchartLayout(model.chart, theme, layoutOptions, density, labels)
                     if (turns(model.chart.direction, measured.naturalLayout.width)) {
                         options = layoutOptions.copy(directionOverride = Direction.TB)
-                        measured = premeasureFlowchartLayout(model.chart, theme, options, density, textMeasurer)
+                        measured = premeasureFlowchartLayout(model.chart, theme, options, density, labels)
                     }
                     Measured(model.chart, measured, measured.naturalLayout.width, measured.naturalLayout.height)
                 }
                 is MaradonaDiagramModel.SequenceModel ->
-                    premeasureSequenceLayout(model.diagram, theme, SequenceLayoutOptions(), density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureSequenceLayout(model.diagram, theme, SequenceLayoutOptions(), density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.ClassModel -> {
-                    var measured = premeasureClassLayout(model.diagram, theme, layoutOptions, density, textMeasurer)
+                    var measured = premeasureClassLayout(model.diagram, theme, layoutOptions, density, labels)
                     if (turns(model.diagram.direction, measured.naturalLayout.width)) {
                         options = layoutOptions.copy(directionOverride = Direction.TB)
-                        measured = premeasureClassLayout(model.diagram, theme, options, density, textMeasurer)
+                        measured = premeasureClassLayout(model.diagram, theme, options, density, labels)
                     }
                     Measured(model.diagram, measured, measured.naturalLayout.width, measured.naturalLayout.height)
                 }
                 is MaradonaDiagramModel.StateModel -> {
-                    var measured = premeasureStateLayout(model.diagram, theme, layoutOptions, density, textMeasurer)
+                    var measured = premeasureStateLayout(model.diagram, theme, layoutOptions, density, labels)
                     if (turns(model.diagram.direction, measured.naturalLayout.width)) {
                         options = layoutOptions.copy(directionOverride = Direction.TB)
-                        measured = premeasureStateLayout(model.diagram, theme, options, density, textMeasurer)
+                        measured = premeasureStateLayout(model.diagram, theme, options, density, labels)
                     }
                     Measured(model.diagram, measured, measured.naturalLayout.width, measured.naturalLayout.height)
                 }
                 is MaradonaDiagramModel.ErModel -> {
-                    var measured = premeasureErLayout(model.diagram, theme, layoutOptions, density, textMeasurer)
+                    var measured = premeasureErLayout(model.diagram, theme, layoutOptions, density, labels)
                     if (turns(model.diagram.direction, measured.naturalLayout.width)) {
                         options = layoutOptions.copy(directionOverride = Direction.TB)
-                        measured = premeasureErLayout(model.diagram, theme, options, density, textMeasurer)
+                        measured = premeasureErLayout(model.diagram, theme, options, density, labels)
                     }
                     Measured(model.diagram, measured, measured.naturalLayout.width, measured.naturalLayout.height)
                 }
                 is MaradonaDiagramModel.MindmapModel ->
-                    premeasureMindmapLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureMindmapLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.GanttModel ->
-                    premeasureGanttLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureGanttLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.PieModel ->
-                    premeasurePieLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasurePieLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.GitGraphModel ->
-                    premeasureGitGraphLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureGitGraphLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.TimelineModel ->
-                    premeasureTimelineLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureTimelineLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.JourneyModel ->
-                    premeasureJourneyLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureJourneyLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.QuadrantModel ->
-                    premeasureQuadrantLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureQuadrantLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.XyChartModel ->
-                    premeasureXyChartLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureXyChartLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.KanbanModel ->
-                    premeasureKanbanLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureKanbanLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.SankeyModel ->
-                    premeasureSankeyLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureSankeyLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.RequirementModel -> {
-                    var measured = premeasureRequirementLayout(model.diagram, theme, layoutOptions, density, textMeasurer)
+                    var measured = premeasureRequirementLayout(model.diagram, theme, layoutOptions, density, labels)
                     if (turns(model.diagram.direction, measured.naturalLayout.width)) {
                         options = layoutOptions.copy(directionOverride = Direction.TB)
-                        measured = premeasureRequirementLayout(model.diagram, theme, options, density, textMeasurer)
+                        measured = premeasureRequirementLayout(model.diagram, theme, options, density, labels)
                     }
                     Measured(model.diagram, measured, measured.naturalLayout.width, measured.naturalLayout.height)
                 }
                 is MaradonaDiagramModel.PacketModel ->
-                    premeasurePacketLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasurePacketLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.RadarModel ->
-                    premeasureRadarLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureRadarLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.BlockModel ->
-                    premeasureBlockLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureBlockLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.ArchitectureModel ->
-                    premeasureArchitectureLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureArchitectureLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.TreemapModel ->
-                    premeasureTreemapLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureTreemapLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.C4Model ->
-                    premeasureC4Layout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureC4Layout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
                 is MaradonaDiagramModel.ZenUmlModel ->
-                    premeasureZenUmlLayout(model.diagram, theme, layoutOptions, density, textMeasurer).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
+                    premeasureZenUmlLayout(model.diagram, theme, layoutOptions, density, labels).let { Measured(model.diagram, it, it.layout.width, it.layout.height) }
             }
             return MaradonaPreparedDiagram(
                 size = IntSize(measured.width.roundToInt(), measured.height.roundToInt()),

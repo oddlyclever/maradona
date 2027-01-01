@@ -6883,7 +6883,7 @@ final class dev.maradona.render/MaradonaPreparedDiagram { // dev.maradona.render
         final fun <get-size>(): androidx.compose.ui.unit/IntSize // dev.maradona.render/MaradonaPreparedDiagram.size.<get-size>|<get-size>(){}[0]
 
     final object Companion { // dev.maradona.render/MaradonaPreparedDiagram.Companion|null[0]
-        final fun prepare(dev.maradona.parse/MaradonaDiagramModel, dev.maradona.render/MaradonaTheme, androidx.compose.ui.text/TextMeasurer, androidx.compose.ui.unit/Density, dev.maradona.layout/LayoutOptions = ..., kotlin/Int = ...): dev.maradona.render/MaradonaPreparedDiagram // dev.maradona.render/MaradonaPreparedDiagram.Companion.prepare|prepare(dev.maradona.parse.MaradonaDiagramModel;dev.maradona.render.MaradonaTheme;androidx.compose.ui.text.TextMeasurer;androidx.compose.ui.unit.Density;dev.maradona.layout.LayoutOptions;kotlin.Int){}[0]
+        final fun prepare(dev.maradona.parse/MaradonaDiagramModel, dev.maradona.render/MaradonaTheme, androidx.compose.ui.text/TextMeasurer, androidx.compose.ui.unit/Density, dev.maradona.layout/LayoutOptions = ..., kotlin/Int = ..., kotlin/Function1<kotlin/Function0<kotlin/Unit>, kotlin/Unit> = ...): dev.maradona.render/MaradonaPreparedDiagram // dev.maradona.render/MaradonaPreparedDiagram.Companion.prepare|prepare(dev.maradona.parse.MaradonaDiagramModel;dev.maradona.render.MaradonaTheme;androidx.compose.ui.text.TextMeasurer;androidx.compose.ui.unit.Density;dev.maradona.layout.LayoutOptions;kotlin.Int;kotlin.Function1<kotlin.Function0<kotlin.Unit>,kotlin.Unit>){}[0]
     }
 }
 

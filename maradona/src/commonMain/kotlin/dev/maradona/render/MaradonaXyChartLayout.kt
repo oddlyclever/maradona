@@ -26,11 +26,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -125,7 +123,7 @@ fun MaradonaXyChartLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { XyChartLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredXyChartResult?
     val renderDensity = densityObj.density
@@ -710,7 +708,7 @@ private fun computePremeasuredXyChartLayout(
     legendSeries: List<Pair<Int, XyPlotSeries>>,
     pointAndDataLabels: List<Triple<String, Int, String>>,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredXyChartResult {
     val renderDensity = densityObj.density
     val titleSize = if (diagram.showTitle && !diagram.title.isNullOrBlank()) {
@@ -1019,7 +1017,7 @@ internal fun measureXyChartLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): XyChartDiagramLayout = premeasureXyChartLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureXyChartLayout(
@@ -1027,7 +1025,7 @@ internal fun premeasureXyChartLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredXyChartResult {
     val xAxisPreviewTicks = when (val xa = diagram.xAxis) {
         is XyAxisSpec.BandAxis -> xa.categories

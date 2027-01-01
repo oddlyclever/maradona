@@ -32,11 +32,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -109,7 +107,7 @@ fun MaradonaRequirementLayout(
             for ((i, it) in allItems.withIndex()) put(it.name, i)
         }
     }
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredRequirementResult?
     val renderDensity = densityObj.density
@@ -655,7 +653,7 @@ private fun computePremeasuredRequirementLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredRequirementResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.takeIf { it.isNotBlank() }?.let { title ->
@@ -929,7 +927,7 @@ internal fun measureRequirementLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): RequirementDiagramLayout = premeasureRequirementLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).naturalLayout
 
 internal fun premeasureRequirementLayout(
@@ -937,7 +935,7 @@ internal fun premeasureRequirementLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredRequirementResult {
     val allItems = diagram.items
     val idxByName = HashMap<String, Int>(allItems.size).apply {

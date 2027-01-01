@@ -35,11 +35,9 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Constraints
@@ -115,7 +113,7 @@ fun MaradonaClassLayout(
     val holder = remember(diagram, theme, layoutOptions) { ClassLayoutHolder() }
     val uriHandler = LocalUriHandler.current
     val relationDescriptions = remember(diagram) { classRelationDescriptions(diagram) }
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredClassResult?
     val renderDensity = densityObj.density
@@ -734,7 +732,7 @@ private fun computePremeasuredClassLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredClassResult {
     val renderDensity = densityObj.density
     val padX = 12f * renderDensity
@@ -1276,7 +1274,7 @@ internal fun measureClassLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): ClassDiagramLayout = premeasureClassLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).naturalLayout
 
 internal fun premeasureClassLayout(
@@ -1284,7 +1282,7 @@ internal fun premeasureClassLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredClassResult = computePremeasuredClassLayout(
     diagram = diagram,
     theme = theme,

@@ -27,11 +27,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -113,7 +111,7 @@ fun MaradonaSankeyLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { SankeyLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredSankeyResult?
     val renderDensity = densityObj.density
@@ -403,7 +401,7 @@ private fun computePremeasuredSankeyLayout(
     layoutOptions: LayoutOptions,
     nodeLabelTexts: List<String>,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredSankeyResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.takeIf { it.isNotBlank() }?.let { title ->
@@ -573,7 +571,7 @@ internal fun measureSankeyLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): SankeyDiagramLayout = premeasureSankeyLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureSankeyLayout(
@@ -581,7 +579,7 @@ internal fun premeasureSankeyLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredSankeyResult {
     val inSums = DoubleArray(diagram.nodes.size)
     val outSums = DoubleArray(diagram.nodes.size)

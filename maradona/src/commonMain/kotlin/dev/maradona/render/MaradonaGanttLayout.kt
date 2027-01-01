@@ -26,11 +26,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -94,7 +92,7 @@ fun MaradonaGanttLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { GanttLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredGanttResult?
     val renderDensity = densityObj.density
@@ -481,7 +479,7 @@ private fun computePremeasuredGanttLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredGanttResult {
     val renderDensity = densityObj.density
     val titleSize = diagram.title?.let { title ->
@@ -706,7 +704,7 @@ internal fun measureGanttLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): GanttDiagramLayout = premeasureGanttLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureGanttLayout(
@@ -714,7 +712,7 @@ internal fun premeasureGanttLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredGanttResult {
     val allSectionNames = (diagram.sections + diagram.tasks.mapNotNull { it.section }).distinct()
     val candidateTicks = GanttLayout.candidateTicks(diagram)

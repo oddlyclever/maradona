@@ -116,6 +116,7 @@ import dev.maradona.model.ZenUmlParticipantStereotype
 import dev.maradona.parse.MaradonaDiagramModel
 import dev.maradona.parse.MaradonaParser
 import dev.maradona.render.FormattedTextSpan
+import dev.maradona.render.LabelMeasurer
 import dev.maradona.render.MaradonaTheme
 import dev.maradona.render.extractInlineImages
 import dev.maradona.render.measureArchitectureLayoutForExport
@@ -179,6 +180,7 @@ object MaradonaSvgExporter {
     ): String {
         val model = MaradonaParser.parse(source)
         if (textMeasurer != null) {
+            val labels = LabelMeasurer(textMeasurer)
             val dens = density.density.coerceAtLeast(0.01f)
             val textScale = (dens * density.fontScale.coerceAtLeast(0.01f))
             val svgTheme = if (kotlin.math.abs(textScale - 1f) < 1e-4f) {
@@ -203,98 +205,98 @@ object MaradonaSvgExporter {
                         theme = theme,
                         layoutOptions = options,
                         densityObj = density,
-                        textMeasurer = textMeasurer,
+                        textMeasurer = labels,
                         resolvedImageUrls = imageUrls,
                     )
                     exportFlowchartToSvg(model.chart, layout, svgTheme, textScale, textMeasurer, density)
                 }
                 is MaradonaDiagramModel.SequenceModel -> {
                     val seqOpts = dev.maradona.layout.SequenceLayoutOptions(density = dens)
-                    val layout = measureSequenceLayoutForExport(model.diagram, theme, seqOpts, density, textMeasurer)
+                    val layout = measureSequenceLayoutForExport(model.diagram, theme, seqOpts, density, labels)
                     exportSequenceToSvg(model.diagram, layout, svgTheme, dens)
                 }
                 is MaradonaDiagramModel.ClassModel -> {
-                    val layout = measureClassLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureClassLayoutForExport(model.diagram, theme, options, density, labels)
                     exportClassToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.StateModel -> {
-                    val layout = measureStateLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureStateLayoutForExport(model.diagram, theme, options, density, labels)
                     exportStateToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.ErModel -> {
-                    val layout = measureErLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureErLayoutForExport(model.diagram, theme, options, density, labels)
                     exportErToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.RequirementModel -> {
-                    val layout = measureRequirementLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureRequirementLayoutForExport(model.diagram, theme, options, density, labels)
                     exportRequirementToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.C4Model -> {
-                    val layout = measureC4LayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureC4LayoutForExport(model.diagram, theme, options, density, labels)
                     exportC4ToSvg(model.diagram, layout, svgTheme, dens, textMeasurer, density)
                 }
                 is MaradonaDiagramModel.ArchitectureModel -> {
-                    val layout = measureArchitectureLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureArchitectureLayoutForExport(model.diagram, theme, options, density, labels)
                     exportArchitectureToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.ZenUmlModel -> {
-                    val layout = measureZenUmlLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureZenUmlLayoutForExport(model.diagram, theme, options, density, labels)
                     exportZenUmlToSvg(model.diagram, layout, svgTheme, dens, textMeasurer, density)
                 }
                 is MaradonaDiagramModel.MindmapModel -> {
-                    val layout = measureMindmapLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureMindmapLayoutForExport(model.diagram, theme, options, density, labels)
                     exportMindmapToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.GanttModel -> {
-                    val layout = measureGanttLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureGanttLayoutForExport(model.diagram, theme, options, density, labels)
                     exportGanttToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.PieModel -> {
-                    val layout = measurePieLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measurePieLayoutForExport(model.diagram, theme, options, density, labels)
                     exportPieToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.GitGraphModel -> {
-                    val layout = measureGitGraphLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureGitGraphLayoutForExport(model.diagram, theme, options, density, labels)
                     exportGitGraphToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.TimelineModel -> {
-                    val layout = measureTimelineLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureTimelineLayoutForExport(model.diagram, theme, options, density, labels)
                     exportTimelineToSvg(model.diagram, layout, svgTheme, dens, textMeasurer, density)
                 }
                 is MaradonaDiagramModel.JourneyModel -> {
-                    val layout = measureJourneyLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureJourneyLayoutForExport(model.diagram, theme, options, density, labels)
                     exportJourneyToSvg(model.diagram, layout, svgTheme, dens, textMeasurer, density)
                 }
                 is MaradonaDiagramModel.QuadrantModel -> {
-                    val layout = measureQuadrantLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureQuadrantLayoutForExport(model.diagram, theme, options, density, labels)
                     exportQuadrantToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.XyChartModel -> {
-                    val layout = measureXyChartLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureXyChartLayoutForExport(model.diagram, theme, options, density, labels)
                     exportXyChartToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.KanbanModel -> {
-                    val layout = measureKanbanLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureKanbanLayoutForExport(model.diagram, theme, options, density, labels)
                     exportKanbanToSvg(model.diagram, layout, svgTheme, dens, textMeasurer, density)
                 }
                 is MaradonaDiagramModel.SankeyModel -> {
-                    val layout = measureSankeyLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureSankeyLayoutForExport(model.diagram, theme, options, density, labels)
                     exportSankeyToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.PacketModel -> {
-                    val layout = measurePacketLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measurePacketLayoutForExport(model.diagram, theme, options, density, labels)
                     exportPacketToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.RadarModel -> {
-                    val layout = measureRadarLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureRadarLayoutForExport(model.diagram, theme, options, density, labels)
                     exportRadarToSvg(model.diagram, layout, svgTheme)
                 }
                 is MaradonaDiagramModel.BlockModel -> {
-                    val layout = measureBlockLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureBlockLayoutForExport(model.diagram, theme, options, density, labels)
                     exportBlockToSvg(model.diagram, layout, svgTheme, dens)
                 }
                 is MaradonaDiagramModel.TreemapModel -> {
-                    val layout = measureTreemapLayoutForExport(model.diagram, theme, options, density, textMeasurer)
+                    val layout = measureTreemapLayoutForExport(model.diagram, theme, options, density, labels)
                     exportTreemapToSvg(model.diagram, layout, svgTheme)
                 }
             }
@@ -903,7 +905,7 @@ object MaradonaSvgExporter {
                     label = lbl,
                     fontSp = edgeFontSize,
                     maxWidth = 172f * wrapScale,
-                    textMeasurer = textMeasurer,
+                    textMeasurer = textMeasurer?.let(::LabelMeasurer),
                     textStyle = edgeTextStyle,
                     density = density,
                 )
@@ -955,7 +957,7 @@ object MaradonaSvgExporter {
                 label = node.label,
                 fontSp = fontSize,
                 maxWidth = NodeSizing.WRAPPING_WIDTH * wrapScale,
-                textMeasurer = textMeasurer,
+                textMeasurer = textMeasurer?.let(::LabelMeasurer),
                 textStyle = nodeTextStyle,
                 density = density,
                 includeInlineImages = true,
@@ -1728,7 +1730,7 @@ object MaradonaSvgExporter {
                         label = indexedLabel,
                         fontSp = mainFontSize,
                         maxWidth = relWrapW,
-                        textMeasurer = textMeasurer,
+                        textMeasurer = textMeasurer?.let(::LabelMeasurer),
                         textStyle = mainStyle,
                         density = densityObj,
                     )) {
@@ -1740,7 +1742,7 @@ object MaradonaSvgExporter {
                         label = "[${pr.relationship.technology}]",
                         fontSp = techFontSize,
                         maxWidth = relWrapW,
-                        textMeasurer = textMeasurer,
+                        textMeasurer = textMeasurer?.let(::LabelMeasurer),
                         textStyle = techStyle,
                         density = densityObj,
                     )) {
@@ -1943,7 +1945,7 @@ object MaradonaSvgExporter {
                     label = ct,
                     fontSp = commentFont,
                     maxWidth = zenUmlCommentWrapWidth(cr.width, dens),
-                    textMeasurer = textMeasurer,
+                    textMeasurer = textMeasurer?.let(::LabelMeasurer),
                     textStyle = exportTextStyle(theme, commentFont, densityObj, textMeasurer),
                     density = densityObj,
                 )
@@ -2398,7 +2400,7 @@ object MaradonaSvgExporter {
                     label = ev.text,
                     fontSp = evFont,
                     maxWidth = 220f * dens,
-                    textMeasurer = textMeasurer,
+                    textMeasurer = textMeasurer?.let(::LabelMeasurer),
                     textStyle = evStyle,
                     density = densityObj,
                 )
@@ -2451,7 +2453,7 @@ object MaradonaSvgExporter {
                 label = pt.task.label,
                 fontSp = taskFont,
                 maxWidth = 180f * dens,
-                textMeasurer = textMeasurer,
+                textMeasurer = textMeasurer?.let(::LabelMeasurer),
                 textStyle = taskStyle,
                 density = densityObj,
             )
@@ -2659,7 +2661,7 @@ object MaradonaSvgExporter {
                     label = display,
                     fontSp = taskFont,
                     maxWidth = pt.labelRect.width.coerceAtLeast(60f * dens),
-                    textMeasurer = textMeasurer,
+                    textMeasurer = textMeasurer?.let(::LabelMeasurer),
                     textStyle = exportTextStyle(theme, taskFont, densityObj, textMeasurer),
                     density = densityObj,
                 )
@@ -3056,14 +3058,14 @@ object MaradonaSvgExporter {
         val lblStyle = exportTextStyle(theme, lblFont, densityObj, textMeasurer)
         val descStyle = exportTextStyle(theme, descFont, densityObj, textMeasurer)
         return buildList {
-            for (line in wrapFormattedLabelLines(el.typeHeaderText, hdrFont, maxWidth, textMeasurer, hdrStyle, densityObj)) {
+            for (line in wrapFormattedLabelLines(el.typeHeaderText, hdrFont, maxWidth, textMeasurer?.let(::LabelMeasurer), hdrStyle, densityObj)) {
                 add(hdrFont to line)
             }
-            for (line in wrapFormattedLabelLines(displayLabel, lblFont, maxWidth, textMeasurer, lblStyle, densityObj)) {
+            for (line in wrapFormattedLabelLines(displayLabel, lblFont, maxWidth, textMeasurer?.let(::LabelMeasurer), lblStyle, densityObj)) {
                 add(lblFont to line)
             }
             if (!el.description.isNullOrBlank()) {
-                for (line in wrapFormattedLabelLines(el.description, descFont, maxWidth, textMeasurer, descStyle, densityObj)) {
+                for (line in wrapFormattedLabelLines(el.description, descFont, maxWidth, textMeasurer?.let(::LabelMeasurer), descStyle, densityObj)) {
                     add(descFont to line)
                 }
             }

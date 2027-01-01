@@ -30,11 +30,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -90,7 +88,7 @@ fun MaradonaArchitectureLayout(
 ) {
     val holder = remember(diagram, theme, layoutOptions) { ArchitectureLayoutHolder() }
     val uriHandler = LocalUriHandler.current
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredArchitectureResult?
     val renderDensity = densityObj.density
@@ -508,7 +506,7 @@ private fun computePremeasuredArchitectureLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredArchitectureResult {
     val renderDensity = densityObj.density
     val labelFontSp = diagram.config.fontSize.coerceAtLeast(1f)
@@ -905,7 +903,7 @@ internal fun measureArchitectureLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): ArchitectureDiagramLayout = premeasureArchitectureLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).layout
 
 internal fun premeasureArchitectureLayout(
@@ -913,7 +911,7 @@ internal fun premeasureArchitectureLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredArchitectureResult = computePremeasuredArchitectureLayout(
     diagram = diagram,
     theme = theme,

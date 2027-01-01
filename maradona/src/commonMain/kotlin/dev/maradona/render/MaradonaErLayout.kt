@@ -31,11 +31,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -104,7 +102,7 @@ fun MaradonaErLayout(
     val holder = remember(diagram, theme, layoutOptions) { ErLayoutHolder() }
     val uriHandler = LocalUriHandler.current
     val relDescriptions = remember(diagram) { erRelationshipDescriptions(diagram) }
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredErResult?
     val renderDensity = densityObj.density
@@ -619,7 +617,7 @@ private fun computePremeasuredErLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredErResult {
     val renderDensity = densityObj.density
     val cellPadX = 10f * renderDensity
@@ -1048,7 +1046,7 @@ internal fun measureErLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): ErDiagramLayout = premeasureErLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).naturalLayout
 
 internal fun premeasureErLayout(
@@ -1056,7 +1054,7 @@ internal fun premeasureErLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredErResult = computePremeasuredErLayout(
     diagram = diagram,
     theme = theme,

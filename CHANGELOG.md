@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `MaradonaPreparedDiagram`: `prepare(...)` measures and lays a diagram out on any thread and tells its size, and the composable of the same name draws it without laying it out again.
+- `MaradonaPreparedDiagram.prepare(...)` takes a `runMeasurement`, which runs each measurement of a label where the caller chooses. Except on Android, Compose's text measuring is not safe on two threads at once, so an app that prepares in the background has its labels measured on the main thread.
 - `macosArm64` target for `maradona` and `maradona-material3`.
 
 ### Changed

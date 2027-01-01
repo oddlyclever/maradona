@@ -91,6 +91,27 @@ class PreparedDiagramTest {
     }
 
     @Test
+    fun measuresEveryFamilyOnlyWhereItIsTold() {
+        val density = Density(1f)
+        val measurer = TextMeasurer(createFontFamilyResolver(), density, LayoutDirection.Ltr)
+        val unmeasured = mutableSetOf<String>()
+        for ((name, source) in OracleCharts.all) {
+            val model = MaradonaParser.parse(source)
+            var measured = 0
+            val told = MaradonaPreparedDiagram.prepare(model, theme, measurer, density) { measure -> measured++; measure() }
+            assertEquals(MaradonaPreparedDiagram.prepare(model, theme, measurer, density).size, told.size, name)
+            if (measured == 0) {
+                unmeasured += name.substringBefore('-')
+                continue
+            }
+            val refused = runCatching { MaradonaPreparedDiagram.prepare(model, theme, measurer, density) { error("not here") } }
+            assertEquals("not here", refused.exceptionOrNull()?.message, name)
+        }
+        // The boxes of these are sized by their numbers, whatever their text.
+        assertEquals(setOf("packet", "treemap"), unmeasured)
+    }
+
+    @Test
     fun turnsAWideFlowchartDownwardsInANarrowSpace() {
         val source = "flowchart LR\n" + (1..12).joinToString("\n") { "  n$it[\"Step number $it\"] --> n${it + 1}[\"Step number ${it + 1}\"]" }
         val wide = prepare(source, Density(1f))

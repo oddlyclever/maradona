@@ -35,11 +35,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -118,7 +116,7 @@ fun MaradonaStateLayout(
             .map { it.id }
             .toSet()
     }
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberLabelMeasurer()
     val densityObj = LocalDensity.current
     val preparedResult = LocalPremeasuredDiagram.current?.resultFor(diagram, theme, densityObj) as PremeasuredStateResult?
     val renderDensity = densityObj.density
@@ -597,7 +595,7 @@ private fun computePremeasuredStateLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredStateResult {
     val renderDensity = densityObj.density
     val padX = 14f * renderDensity
@@ -1035,7 +1033,7 @@ internal fun measureStateLayoutForExport(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): StateDiagramLayout = premeasureStateLayout(diagram, theme, layoutOptions, densityObj, textMeasurer).naturalLayout
 
 internal fun premeasureStateLayout(
@@ -1043,7 +1041,7 @@ internal fun premeasureStateLayout(
     theme: MaradonaTheme,
     layoutOptions: LayoutOptions,
     densityObj: Density,
-    textMeasurer: TextMeasurer,
+    textMeasurer: LabelMeasurer,
 ): PremeasuredStateResult {
     val compositeIds = diagram.states
         .filter { s ->
